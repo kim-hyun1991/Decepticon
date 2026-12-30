@@ -1,0 +1,22 @@
+{
+  "name": "decepticon-monitor",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "vite build && esbuild src/client.js --bundle --minify --outfile=dist/static/app.js && cp node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 dist/static/inter.woff2",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "hono": "^4.13.28",
+    "lucide": "^1.97.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hono/vite-build": "^1.13.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "vite": "^6.4.6",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,3 +1,5 @@
+import { school, handleSchool } from "./school.js";
+import { ShieldCheck } from "lucide";
 import {
   LayoutDashboard,
   Server,
@@ -51,6 +53,7 @@ const names = [
     "알림 센터",
     "보고서",
     "환경설정",
+    "학교 보안 관제",
   ],
   icons = [
     LayoutDashboard,
@@ -62,11 +65,12 @@ const names = [
     Bell,
     FileChartColumn,
     Settings,
+    ShieldCheck,
   ],
   colors = ["#ff505b", "#a68bff", "#52a7ff", "#2bd4ad"],
   metrics = ["CPU 사용률", "메모리 사용률", "디스크 사용률", "네트워크"],
   statuses = { ok: "정상", warn: "주의", down: "중지" };
-let page = 0,
+let page = 9,
   hours = 1,
   data,
   period = 30,
@@ -85,9 +89,9 @@ const time = (at, seconds = false) =>
     `<button data-page="${i}" class="link">${label}${icon(ChevronRight, 14)}</button>`;
 function shell() {
   $("aside").innerHTML =
-    `<div class="brand"><svg width="34" height="36" viewBox="0 0 36 36" fill="#ff444f"><path d="M1 3H23L35 15V21L23 33H1L8 26H20L28 18L20 10H8Z"/><path d="M3 13H17L22 18L17 23H3L8 18Z"/></svg>DECEPTICON</div><nav>${names.map((n, i) => `${{ 0: "모니터링", 4: "운영 관리", 8: "시스템" }[i] ? `<small>${{ 0: "모니터링", 4: "운영 관리", 8: "시스템" }[i]}</small>` : ""}<button data-page="${i}" class="${page === i ? "active" : ""}">${icon(icons[i], 19)}${n}${i === 6 && alerts().length ? `<b>${alerts().length}</b>` : ""}</button>`).join("")}</nav><a target="_blank" rel="noopener" href="https://github.com/kim-hyun1991/Decepticon">${icon(ExternalLink)} GitHub 저장소</a><div class="account"><strong>KH</strong><div>kim-hyun1991<small>읽기 전용</small></div></div>`;
+    `<div class="brand"><svg width="34" height="36" viewBox="0 0 36 36" fill="#ff444f"><path d="M1 3H23L35 15V21L23 33H1L8 26H20L28 18L20 10H8Z"/><path d="M3 13H17L22 18L17 23H3L8 18Z"/></svg>DECEPTICON</div><nav>${[9, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `${{ 9: "모니터링", 4: "운영 관리", 8: "시스템" }[i] ? `<small>${{ 9: "모니터링", 4: "운영 관리", 8: "시스템" }[i]}</small>` : ""}<button data-page="${i}" class="${page === i ? "active" : ""}">${icon(icons[i], 19)}${names[i]}${i === 6 && alerts().length ? `<b>${alerts().length}</b>` : ""}</button>`).join("")}</nav><a target="_blank" rel="noopener" href="https://github.com/kim-hyun1991/Decepticon">${icon(ExternalLink)} GitHub 저장소</a><div class="account"><strong>KH</strong><div>kim-hyun1991<small>읽기 전용</small></div></div>`;
   $("header").innerHTML =
-    `<button id="menu" aria-label="메뉴">${icon(PanelLeft, 20)}</button><span class="crumb">워크스페이스 ${icon(ChevronRight, 14)}</span>${names[page]}<span class="mode ${data.mode === "demo" ? "warn" : "ok"}">${icon(Database, 14)} ${data.mode === "demo" ? "데모 데이터" : "실제 데이터"}</span><button id="bell" aria-label="알림 센터" data-page="6" class="${alerts().length ? "notify" : ""}">${icon(Bell, 20)}</button>`;
+    `<button id="menu" aria-label="메뉴">${icon(PanelLeft, 20)}</button><span class="crumb">학교 보안센터 ${icon(ChevronRight, 14)}</span>${names[page]}<span class="mode ${data.mode === "demo" ? "warn" : "ok"}">${icon(Database, 14)} ${data.mode === "demo" ? "데모 데이터" : "실제 데이터"}</span><button id="bell" aria-label="${page === 9 ? "학교 경보 전체" : "알림 센터"}" ${page === 9 ? 'data-rank="0"' : ""} data-page="${page === 9 ? 9 : 6}" class="${(page === 9 ? data.incidents?.length : alerts().length) ? "notify" : ""}">${icon(Bell, 20)}</button>`;
 }
 function graph(k, mini = false) {
   const values = data.samples.map((s) => s[k]),
@@ -182,6 +186,8 @@ function events() {
 const download = `<button class="primary" id="download">${icon(Download, 16)} CSV 내보내기</button>`;
 function content() {
   switch (page) {
+    case 9:
+      return school(data, icon);
     case 0:
       return (
         cards() +
@@ -282,6 +288,7 @@ document.onclick = async (e) => {
   }
   if (b.id === "refresh") return load();
   if (!data) return;
+  if (page === 9 && handleSchool(b, data)) return render();
   if (d.page != null || d.state) {
     page = Number(d.page ?? 2);
     filter = d.state || "";

@@ -2,6 +2,19 @@
 
 [GitHub](https://github.com/kim-hyun1991/Decepticon/tree/main/dashboard) · 한국어 읽기 전용 운영 대시보드. 기존 런타임과 독립적이며 컨테이너를 실행하거나 제어하지 않는다. Hono + Vite + Cloudflare Pages용으로 빌드하며 운영 배포 및 공개 운영 URL은 아직 없다.
 
+## 학교 보안 관제
+
+첫 화면에서 등급 카드를 눌러 경보를 필터링하고, 목록에서 사건을 선택해 대응 안내를 확인한다. 체크 결과는 새로고침하면 사라지므로 필요하면 인계 메모를 내려받아 학교 승인 저장소에만 보관한다. 자동 조치나 공격 실행, 자체 탐지 기능은 없다. 심각도는 수집기가 지정하며 목록은 심각도순, 동일 등급에서는 최신순이다.
+
+기존 지표 JSON에 `incidents` 배열(최대 200개)을 추가한다. 생략하면 미연결, 빈 배열은 수신 경보 없음으로 표시한다. 학교 안전을 보증하는 표시는 아니다. 예시 항목:
+
+```json
+{"id":"evt-14","time":1798631800000,"zone":"lab","kind":"malware","severity":"critical"}
+```
+
+- id: 고유한 비식별 사건 코드(영숫자, 하이픈, 밑줄 1~40자). 학생·교직원 이름, 학번, 주소 등 개인정보를 사용하지 않는다. time: 발생 시각 Unix 밀리초.
+- zone: admin, classroom, lab, staff, cloud. kind: malware, sharing, login, mail, backup. severity: critical, high, medium.
+
 ## 실행과 사용
 
 Node.js 22, Linux 환경에서 저장소 루트 기준:

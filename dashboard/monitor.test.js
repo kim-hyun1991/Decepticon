@@ -42,3 +42,39 @@ for (const [name, payload] of Object.entries({
     );
     assert.equal((await app.request("/api/metrics", {}, env)).status, 502);
   });
+import { queue, school, handleSchool } from "./src/school.js";
+test("severity, recency and filtering", () => {
+  const rows = demo(1).incidents.reverse();
+  assert.deepEqual(
+    queue(rows, 2).map((r) => r.kind),
+    ["sharing", "login"],
+  );
+  assert.equal(queue(rows, 0)[0].kind, "malware");
+});
+test("missing feed is not an all-clear", () => {
+  assert.match(
+    school({}, () => ""),
+    /미연결/,
+  );
+  assert.match(
+    school({ incidents: [] }, () => ""),
+    /수신 경보가 없습니다/,
+  );
+});
+test("school rows strip extra fields and reject duplicate identifiers", () => {
+  const d = demo(1);
+  d.incidents[0].extra = "private";
+  assert.equal(snapshot.parse(d).incidents[0].extra, undefined);
+  d.incidents.push(d.incidents[0]);
+  assert.equal(snapshot.safeParse(d).success, false);
+});
+test("checklist confirmation stays on its own incident", () => {
+  let data = { mode: "demo", ...demo(1) };
+  const render = () => school(data, () => ""),
+    click = (dataset) => handleSchool({ dataset }, data);
+  render();
+  click({ step: "0" });
+  assert.match(render(), /1 \/ 3/);
+  click({ rank: "2" });
+  assert.match(render(), /0 \/ 3/);
+});

@@ -5,7 +5,7 @@ const app = new Hono();
 app.use("/static/*", serveStatic({ root: "./" }));
 app.get("/", (c) =>
   c.html(
-    `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decepticon | 시스템 모니터링</title><link rel="stylesheet" href="/static/style.css"><body><aside></aside><header></header><main>지표 불러오는 중…</main><dialog></dialog><script src="/static/app.js"></script></body></html>`,
+    `<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Decepticon | 학교 보안 관제</title><link rel="stylesheet" href="/static/style.css"><body><aside></aside><header></header><main>지표 불러오는 중…</main><dialog></dialog><script src="/static/app.js"></script></body></html>`,
   ),
 );
 app.get("/api/health", (c) => c.json({ status: "ok" }));

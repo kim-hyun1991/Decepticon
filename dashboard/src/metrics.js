@@ -15,6 +15,19 @@ export const snapshot = z.object({
   events: z
     .array(z.tuple([value, z.enum(["info", "warn", "error"]), label, label]))
     .max(200),
+  incidents: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
+        time: z.number().int().positive().max(8640000000000000),
+        zone: z.enum(["admin", "classroom", "lab", "staff", "cloud"]),
+        kind: z.enum(["malware", "sharing", "login", "mail", "backup"]),
+        severity: z.enum(["critical", "high", "medium"]),
+      }),
+    )
+    .max(200)
+    .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length)
+    .optional(),
   models: z
     .array(z.tuple([label, value, value, value]))
     .max(50)
@@ -37,6 +50,20 @@ export function demo(hours) {
   return {
     at,
     samples,
+    incidents: [
+      ["malware", "critical", "lab", 3],
+      ["sharing", "high", "cloud", 8],
+      ["login", "high", "admin", 14],
+      ["mail", "medium", "staff", 22],
+      ["backup", "medium", "admin", 37],
+      ["mail", "medium", "classroom", 54],
+    ].map(([kind, severity, zone, minutes], i) => ({
+      id: `demo-${i}`,
+      kind,
+      severity,
+      zone,
+      time: Math.floor(at / 3600000) * 3600000 - minutes * 60000,
+    })),
     services: [
       "api-gateway",
       "postgres-db",

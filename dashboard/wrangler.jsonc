@@ -1,5 +1,12 @@
 {
   "name": "decepticon-monitor",
   "pages_build_output_dir": "dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "blue-cell-cases",
+      "database_id": "local-dev-placeholder",
+    },
+  ],
   "compatibility_date": "2026-05-03",
 }

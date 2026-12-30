@@ -15,6 +15,21 @@ export const snapshot = z.object({
   events: z
     .array(z.tuple([value, z.enum(["info", "warn", "error"]), label, label]))
     .max(200),
+  sensors: z
+    .array(
+      z.object({
+        name: label,
+        lastSeen: z.number().int().positive(),
+        count: value.int(),
+      }),
+    )
+    .max(60)
+    .optional(),
+  traffic: z
+    .array(z.tuple([value.int(), value.int()]))
+    .min(2)
+    .max(180)
+    .optional(),
   incidents: z
     .array(
       z.object({
@@ -50,6 +65,27 @@ export function demo(hours) {
   return {
     at,
     samples,
+    sensors: [
+      "Web Gateway",
+      "Endpoint EDR",
+      "Cloud Audit",
+      "Mail Security",
+      "Backup Monitor",
+    ].map((name, i) => ({
+      name,
+      count: [1240, 893, 637, 514, 86][i],
+      lastSeen: at - [3, 9, 15, 28, 225][i] * 1000,
+    })),
+    traffic: Array.from({ length: 73 }, (_, i) => {
+      const x = (i - 72) * hours + Math.floor(at / 60000),
+        n = Math.abs(Math.sin(x * 14.2) * 251) % 1;
+      return [
+        Math.round(
+          31 + 10 * Math.sin(x / 4) + 6 * Math.cos(x) + 14 * n + 38 * n ** 9,
+        ),
+        Math.round(3 + 2 * Math.cos(x / 2) + 12 * n ** 8),
+      ];
+    }),
     incidents: [
       ["malware", "critical", "lab", 3],
       ["sharing", "high", "cloud", 8],

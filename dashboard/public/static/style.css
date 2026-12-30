@@ -871,3 +871,219 @@ main[aria-busy="true"] #refresh svg {
     height: 29px;
   }
 }
+body {
+  background: #0a101c;
+  --border: #233044;
+  --muted: #91a1bb;
+}
+aside,
+header {
+  background: #101827;
+}
+.brand {
+  font-size: 21px;
+  font-weight: 730;
+  letter-spacing: -0.6px;
+}
+.brand svg {
+  color: #599bff;
+  filter: drop-shadow(0 0 8px #3882ff55);
+}
+.brand small {
+  font-size: 9px;
+  letter-spacing: 2.4px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+nav .active {
+  background: #246ffd2b;
+  color: #70aaff;
+}
+nav button {
+  padding: 10px 14px;
+}
+nav small {
+  margin-top: 19px;
+}
+nav b {
+  background: #408fff23;
+  color: #85b7ff;
+}
+article,
+dialog {
+  background: #121c2c;
+}
+.bc article {
+  background: linear-gradient(
+    115deg,
+    #121c2c 50%,
+    color-mix(in srgb, var(--accent) 8%, #121c2c)
+  );
+}
+.bc .value {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 0;
+}
+.bc small {
+  letter-spacing: 0;
+}
+.feeds > div {
+  display: flex;
+  align-items: center;
+  margin: 0 22px;
+  gap: 12px;
+  padding: 14px 0;
+  color: #9baccc;
+  flex-wrap: wrap;
+}
+.feeds > div + div,
+.log {
+  border-top: 1px solid var(--border);
+}
+.feeds b {
+  color: #dfe7f6;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.feeds span {
+  margin-left: auto;
+  font-size: 12px;
+}
+.feeds u {
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+}
+.curve {
+  position: relative;
+  margin: 18px 34px 46px 49px;
+  height: 187px;
+}
+.curve > div:not(.hotspots) {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed #2f3d55;
+}
+.curve,
+.bc-grid .legend {
+  color: #9eafc9;
+  font-size: 11px;
+  font-weight: 450;
+  gap: 7px;
+}
+.curve > div:not(.hotspots) span {
+  position: absolute;
+  right: calc(100% + 11px);
+  top: -7px;
+}
+.hotspots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.hotspots span {
+  flex: 1;
+}
+.hotspots span:hover {
+  background: #ffffff18;
+}
+th,
+.actions button,
+label,
+select,
+input,
+textarea {
+  background: #192538;
+  border-color: #304058;
+}
+.cases tbody tr {
+  cursor: pointer;
+}
+.cases tbody tr:hover {
+  background: #1b2b46;
+}
+.cases button {
+  padding: 3px 0;
+}
+.cases svg {
+  color: #8ca4cb;
+}
+.primary,
+.actions .primary {
+  background: #276bea;
+  border-color: #377ffe;
+}
+.primary:hover,
+.actions .primary:hover {
+  background: #3684ff;
+}
+.log {
+  padding: 15px 22px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.log small {
+  margin: 5px 0;
+}
+dialog {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  color: white;
+  padding: 0;
+  width: min(530px, 94vw);
+}
+dialog::backdrop {
+  background: #030813ab;
+  backdrop-filter: blur(4px);
+}
+.detail {
+  padding: 0 22px 22px;
+}
+.detail h3 {
+  font-size: 20px;
+  margin: 12px 0;
+}
+.detail ol {
+  padding: 15px 15px 15px 34px;
+  background: #0d1624;
+  line-height: 1.8;
+  color: #bbcbe3;
+  border-radius: 8px;
+  font-size: 13px;
+}
+textarea {
+  font: inherit;
+  padding: 12px;
+  border-radius: 8px;
+  width: 100%;
+  min-height: 95px;
+  margin: 14px 0 6px;
+  resize: vertical;
+}
+.detail small + .actions {
+  margin-top: 18px;
+  justify-content: space-between;
+}
+button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 650px) {
+  .bc .value {
+    display: block;
+  }
+  .curve footer span:nth-child(even) {
+    display: none;
+  }
+  .bc small {
+    margin-top: 5px;
+  }
+  .bc-grid .legend {
+    font-size: 10px;
+  }
+  .feeds > div {
+    margin: 0 15px;
+  }
+}

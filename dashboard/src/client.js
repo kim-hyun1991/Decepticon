@@ -1,3 +1,5 @@
+import { blueView, readRecords, blueAction, changeFilter } from "./blue.js";
+import { RadioTower, FolderSearch, ScanLine } from "lucide";
 import { school, handleSchool } from "./school.js";
 import { ShieldCheck } from "lucide";
 import {
@@ -53,7 +55,10 @@ const names = [
     "알림 센터",
     "보고서",
     "환경설정",
-    "학교 보안 관제",
+    "대응 체크리스트",
+    "보안 개요",
+    "사건 조사",
+    "센서 모니터링",
   ],
   icons = [
     LayoutDashboard,
@@ -66,11 +71,14 @@ const names = [
     FileChartColumn,
     Settings,
     ShieldCheck,
+    ScanLine,
+    FolderSearch,
+    RadioTower,
   ],
   colors = ["#ff505b", "#a68bff", "#52a7ff", "#2bd4ad"],
   metrics = ["CPU 사용률", "메모리 사용률", "디스크 사용률", "네트워크"],
   statuses = { ok: "정상", warn: "주의", down: "중지" };
-let page = 9,
+let page = 10,
   hours = 1,
   data,
   period = 30,
@@ -89,9 +97,9 @@ const time = (at, seconds = false) =>
     `<button data-page="${i}" class="link">${label}${icon(ChevronRight, 14)}</button>`;
 function shell() {
   $("aside").innerHTML =
-    `<div class="brand"><svg width="34" height="36" viewBox="0 0 36 36" fill="#ff444f"><path d="M1 3H23L35 15V21L23 33H1L8 26H20L28 18L20 10H8Z"/><path d="M3 13H17L22 18L17 23H3L8 18Z"/></svg>DECEPTICON</div><nav>${[9, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `${{ 9: "모니터링", 4: "운영 관리", 8: "시스템" }[i] ? `<small>${{ 9: "모니터링", 4: "운영 관리", 8: "시스템" }[i]}</small>` : ""}<button data-page="${i}" class="${page === i ? "active" : ""}">${icon(icons[i], 19)}${names[i]}${i === 6 && alerts().length ? `<b>${alerts().length}</b>` : ""}</button>`).join("")}</nav><a target="_blank" rel="noopener" href="https://github.com/kim-hyun1991/Decepticon">${icon(ExternalLink)} GitHub 저장소</a><div class="account"><strong>KH</strong><div>kim-hyun1991<small>읽기 전용</small></div></div>`;
+    `<div class="brand">${icon(ShieldCheck, 35)}<div>Blue Cell<small>DECEPTICON</small></div></div><nav>${[10, 11, 12, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `${{ 10: "보안 관제", 0: "시스템 모니터링", 4: "운영 관리", 8: "시스템" }[i] ? `<small>${{ 10: "보안 관제", 0: "시스템 모니터링", 4: "운영 관리", 8: "시스템" }[i]}</small>` : ""}<button data-page="${i}" class="${page === i ? "active" : ""}">${icon(icons[i], 19)}${names[i]}${i === 11 && data.incidents?.length ? `<b>${data.incidents.length}</b>` : ""}</button>`).join("")}</nav><a target="_blank" rel="noopener" href="https://github.com/kim-hyun1991/Decepticon">${icon(ExternalLink)} GitHub 저장소</a><div class="account"><strong>BC</strong><div>학교 보안센터<small>개인 작업공간</small></div></div>`;
   $("header").innerHTML =
-    `<button id="menu" aria-label="메뉴">${icon(PanelLeft, 20)}</button><span class="crumb">학교 보안센터 ${icon(ChevronRight, 14)}</span>${names[page]}<span class="mode ${data.mode === "demo" ? "warn" : "ok"}">${icon(Database, 14)} ${data.mode === "demo" ? "데모 데이터" : "실제 데이터"}</span><button id="bell" aria-label="${page === 9 ? "학교 경보 전체" : "알림 센터"}" ${page === 9 ? 'data-rank="0"' : ""} data-page="${page === 9 ? 9 : 6}" class="${(page === 9 ? data.incidents?.length : alerts().length) ? "notify" : ""}">${icon(Bell, 20)}</button>`;
+    `<button id="menu" aria-label="메뉴">${icon(PanelLeft, 20)}</button><span class="crumb">Blue Cell ${icon(ChevronRight, 14)}</span>${names[page]}<span class="mode ${data.mode === "demo" ? "warn" : "ok"}">${icon(Database, 14)} ${data.mode === "demo" ? "데모 데이터" : "실제 데이터"}</span><button id="bell" aria-label="${page === 9 ? "학교 경보 전체" : "알림 센터"}" ${page === 9 ? 'data-rank="0"' : ""} data-page="${page >= 10 ? 11 : page === 9 ? 9 : 6}" class="${(page >= 9 ? data.incidents?.length : alerts().length) ? "notify" : ""}">${icon(Bell, 20)}</button>`;
 }
 function graph(k, mini = false) {
   const values = data.samples.map((s) => s[k]),
@@ -186,6 +194,10 @@ function events() {
 const download = `<button class="primary" id="download">${icon(Download, 16)} CSV 내보내기</button>`;
 function content() {
   switch (page) {
+    case 10:
+    case 11:
+    case 12:
+      return blueView(page, data, hours, icon, esc, go);
     case 9:
       return school(data, icon);
     case 0:
@@ -219,7 +231,7 @@ function historyTable() {
 function render() {
   shell();
   $("main").innerHTML =
-    `<div class="title"><div><h1>${names[page]}</h1><small><u class="${period ? "ok" : ""}"></u>마지막 업데이트 ${time(data.at, true)} · ${period ? period + "초마다 갱신" : "수동 갱신"}</small></div><div class="actions">${[0, 1, 7].includes(page) ? `<label>${icon(Clock, 16)}<select aria-label="시간 범위" id="hours">${[1, 6, 24].map((h) => `<option value="${h}" ${hours === h ? "selected" : ""}>최근 ${h}시간</option>`).join("")}</select></label>` : ""}<button id="refresh" aria-label="새로고침">${icon(RefreshCw, 16)}</button>${[0, 1, 7].includes(page) ? download : ""}</div></div>${content()}`;
+    `<div class="title"><div><h1>${names[page]}</h1><small><u class="${period ? "ok" : ""}"></u>마지막 업데이트 ${time(data.at, true)} · ${period ? period + "초마다 갱신" : "수동 갱신"}</small></div><div class="actions">${[0, 1, 7, 10].includes(page) ? `<label>${icon(Clock, 16)}<select aria-label="시간 범위" id="hours">${[1, 6, 24].map((h) => `<option value="${h}" ${hours === h ? "selected" : ""}>최근 ${h}시간</option>`).join("")}</select></label>` : ""}<button id="refresh" aria-label="새로고침">${icon(RefreshCw, 16)}</button>${[0, 1, 7].includes(page) ? download : ""}</div></div>${content()}`;
   const plot = $(".plot");
   if (plot) {
     const out = $("output");
@@ -250,6 +262,8 @@ async function load() {
       result = await r.json();
     if (id !== seq) return;
     if (!r.ok) throw Error();
+    await readRecords();
+    if (id !== seq) return;
     data = result;
     render();
   } catch {
@@ -271,12 +285,15 @@ function schedule() {
   if (period)
     timer = setTimeout(
       () =>
-        document.activeElement.matches("input,select") ? schedule() : load(),
+        document.querySelector("dialog[open]") ||
+        document.activeElement.matches("input,select")
+          ? schedule()
+          : load(),
       period * 1000,
     );
 }
 document.onclick = async (e) => {
-  const b = e.target.closest("button");
+  const b = e.target.closest("button,tr[data-event]");
   if (!b) {
     if (!e.target.closest("aside")) document.body.classList.remove("open");
     return;
@@ -288,6 +305,7 @@ document.onclick = async (e) => {
   }
   if (b.id === "refresh") return load();
   if (!data) return;
+  if (page >= 10 && blueAction(b, data, icon, esc, render)) return;
   if (page === 9 && handleSchool(b, data)) return render();
   if (d.page != null || d.state) {
     page = Number(d.page ?? 2);
@@ -338,6 +356,10 @@ document.onclick = async (e) => {
   }
 };
 document.onchange = ({ target: t }) => {
+  if (t.id === "case-filter") {
+    changeFilter(t.value);
+    render();
+  }
   if (t.id === "hours") {
     hours = +t.value;
     load();

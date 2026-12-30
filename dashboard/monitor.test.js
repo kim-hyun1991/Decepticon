@@ -78,3 +78,47 @@ test("checklist confirmation stays on its own incident", () => {
   click({ rank: "2" });
   assert.match(render(), /0 \/ 3/);
 });
+import { blueView } from "./src/blue.js";
+test("Blue console sensor freshness and missing feed", () => {
+  const d = demo(1),
+    view = () =>
+      blueView(
+        12,
+        d,
+        1,
+        () => "",
+        String,
+        () => "",
+      );
+  assert.match(view(), /확인 필요/);
+  assert.match(view(), /정상/);
+  delete d.sensors;
+  assert.match(view(), /연결된 센서가 없습니다/);
+});
+test("no browser workspace means no record write", async () => {
+  assert.equal(
+    (await app.request("/api/cases", { method: "POST" })).status,
+    403,
+  );
+});
+test("invalid case status rejected", async () => {
+  assert.equal(
+    (
+      await app.request("/api/cases", {
+        method: "POST",
+        headers: {
+          Cookie: "blue_workspace=" + crypto.randomUUID(),
+          "Content-Type": "application/json",
+          "X-Blue-Console": "1",
+        },
+        body: JSON.stringify({
+          incident: "demo:example",
+          status: "unknown",
+          owner: "전산실",
+          note: "test",
+        }),
+      })
+    ).status,
+    400,
+  );
+});

@@ -11,14 +11,14 @@ import {
   Clock,
   Radio,
 } from "lucide";
-const zones = {
+export const zones = {
   admin: "행정실",
   classroom: "교실",
   lab: "컴퓨터실",
   staff: "교무실",
   cloud: "학교 클라우드",
 };
-const guides = {
+export const guides = {
   malware: [
     "악성코드 의심 경보",
     Monitor,

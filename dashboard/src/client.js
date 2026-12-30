@@ -2,6 +2,8 @@ import { blueView, readRecords, blueAction, changeFilter } from "./blue.js";
 import { RadioTower, FolderSearch, ScanLine } from "lucide";
 import { school, handleSchool } from "./school.js";
 import { ShieldCheck } from "lucide";
+import { opsView, opsAction, opsRefresh } from "./ops.js";
+import { Bot } from "lucide";
 import {
   LayoutDashboard,
   Server,
@@ -59,6 +61,7 @@ const names = [
     "보안 개요",
     "사건 조사",
     "센서 모니터링",
+    "에이전트 운영",
   ],
   icons = [
     LayoutDashboard,
@@ -74,6 +77,7 @@ const names = [
     ScanLine,
     FolderSearch,
     RadioTower,
+    Bot,
   ],
   colors = ["#ff505b", "#a68bff", "#52a7ff", "#2bd4ad"],
   metrics = ["CPU 사용률", "메모리 사용률", "디스크 사용률", "네트워크"],
@@ -97,9 +101,9 @@ const time = (at, seconds = false) =>
     `<button data-page="${i}" class="link">${label}${icon(ChevronRight, 14)}</button>`;
 function shell() {
   $("aside").innerHTML =
-    `<div class="brand">${icon(ShieldCheck, 35)}<div>Blue Cell<small>DECEPTICON</small></div></div><nav>${[10, 11, 12, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `${{ 10: "보안 관제", 0: "시스템 모니터링", 4: "운영 관리", 8: "시스템" }[i] ? `<small>${{ 10: "보안 관제", 0: "시스템 모니터링", 4: "운영 관리", 8: "시스템" }[i]}</small>` : ""}<button data-page="${i}" class="${page === i ? "active" : ""}">${icon(icons[i], 19)}${names[i]}${i === 11 && data.incidents?.length ? `<b>${data.incidents.length}</b>` : ""}</button>`).join("")}</nav><a target="_blank" rel="noopener" href="https://github.com/kim-hyun1991/Decepticon">${icon(ExternalLink)} GitHub 저장소</a><div class="account"><strong>BC</strong><div>학교 보안센터<small>개인 작업공간</small></div></div>`;
+    `<div class="brand">${icon(ShieldCheck, 35)}<div>Blue Cell<small>DECEPTICON</small></div></div><nav>${[13, 10, 11, 12, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `${{ 13: "에이전트", 10: "보안 관제", 0: "시스템 모니터링", 4: "운영 관리", 8: "시스템" }[i] ? `<small>${{ 13: "에이전트", 10: "보안 관제", 0: "시스템 모니터링", 4: "운영 관리", 8: "시스템" }[i]}</small>` : ""}<button data-page="${i}" class="${page === i ? "active" : ""}">${icon(icons[i], 19)}${names[i]}${i === 11 && data?.incidents?.length ? `<b>${data.incidents.length}</b>` : ""}</button>`).join("")}</nav><a target="_blank" rel="noopener" href="https://github.com/kim-hyun1991/Decepticon">${icon(ExternalLink)} GitHub 저장소</a><div class="account"><strong>BC</strong><div>학교 보안센터<small>개인 작업공간</small></div></div>`;
   $("header").innerHTML =
-    `<button id="menu" aria-label="메뉴">${icon(PanelLeft, 20)}</button><span class="crumb">Blue Cell ${icon(ChevronRight, 14)}</span>${names[page]}<span class="mode ${data.mode === "demo" ? "warn" : "ok"}">${icon(Database, 14)} ${data.mode === "demo" ? "데모 데이터" : "실제 데이터"}</span><button id="bell" aria-label="${page === 9 ? "학교 경보 전체" : "알림 센터"}" ${page === 9 ? 'data-rank="0"' : ""} data-page="${page >= 10 ? 11 : page === 9 ? 9 : 6}" class="${(page >= 9 ? data.incidents?.length : alerts().length) ? "notify" : ""}">${icon(Bell, 20)}</button>`;
+    `<button id="menu" aria-label="메뉴">${icon(PanelLeft, 20)}</button><span class="crumb">Blue Cell ${icon(ChevronRight, 14)}</span>${names[page]}<span class="mode ${data?.mode === "demo" ? "warn" : "ok"}">${icon(Database, 14)} ${data?.mode === "demo" ? "데모 데이터" : "실제 데이터"}</span><button id="bell" aria-label="${page === 9 ? "학교 경보 전체" : "알림 센터"}" ${page === 9 ? 'data-rank="0"' : ""} data-page="${page >= 10 && page <= 12 ? 11 : page === 9 ? 9 : 6}" class="${(page >= 9 && page !== 13 ? data?.incidents?.length : data ? alerts().length : 0) ? "notify" : ""}">${icon(Bell, 20)}</button>`;
 }
 function graph(k, mini = false) {
   const values = data.samples.map((s) => s[k]),
@@ -194,6 +198,8 @@ function events() {
 const download = `<button class="primary" id="download">${icon(Download, 16)} CSV 내보내기</button>`;
 function content() {
   switch (page) {
+    case 13:
+      return opsView(13, { icon, esc });
     case 10:
     case 11:
     case 12:
@@ -231,7 +237,7 @@ function historyTable() {
 function render() {
   shell();
   $("main").innerHTML =
-    `<div class="title"><div><h1>${names[page]}</h1><small><u class="${period ? "ok" : ""}"></u>마지막 업데이트 ${time(data.at, true)} · ${period ? period + "초마다 갱신" : "수동 갱신"}</small></div><div class="actions">${[0, 1, 7, 10].includes(page) ? `<label>${icon(Clock, 16)}<select aria-label="시간 범위" id="hours">${[1, 6, 24].map((h) => `<option value="${h}" ${hours === h ? "selected" : ""}>최근 ${h}시간</option>`).join("")}</select></label>` : ""}<button id="refresh" aria-label="새로고침">${icon(RefreshCw, 16)}</button>${[0, 1, 7].includes(page) ? download : ""}</div></div>${content()}`;
+    `<div class="title"><div><h1>${names[page]}</h1><small><u class="${page === 13 || period ? "ok" : ""}"></u>${page === 13 ? "런타임 운영자 콘솔" : `마지막 업데이트 ${time(data.at, true)} · ${period ? period + "초마다 갱신" : "수동 갱신"}`}</small></div><div class="actions">${[0, 1, 7, 10].includes(page) ? `<label>${icon(Clock, 16)}<select aria-label="시간 범위" id="hours">${[1, 6, 24].map((h) => `<option value="${h}" ${hours === h ? "selected" : ""}>최근 ${h}시간</option>`).join("")}</select></label>` : ""}<button id="refresh" aria-label="새로고침">${icon(RefreshCw, 16)}</button>${[0, 1, 7].includes(page) ? download : ""}</div></div>${content()}`;
   const plot = $(".plot");
   if (plot) {
     const out = $("output");
@@ -303,7 +309,17 @@ document.onclick = async (e) => {
     document.body.classList.toggle(innerWidth <= 900 ? "open" : "compact");
     return;
   }
-  if (b.id === "refresh") return load();
+  if (b.id === "refresh") {
+    if (page === 13) {
+      await opsRefresh();
+      return render();
+    }
+    return load();
+  }
+  if (page === 13) {
+    if (b.dataset.ops && (await opsAction(b, render, { icon, esc }))) return;
+    return;
+  }
   if (!data) return;
   if (page >= 10 && blueAction(b, data, icon, esc, render)) return;
   if (page === 9 && handleSchool(b, data)) return render();
@@ -313,7 +329,8 @@ document.onclick = async (e) => {
     query = "";
     document.body.classList.remove("open");
     window.scrollTo(0, 0);
-    render();
+    if (page === 13) opsRefresh().then(render);
+    else render();
   }
   if (d.line != null) {
     let k = +d.line;

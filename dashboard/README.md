@@ -21,6 +21,22 @@
 - id: 고유한 비식별 사건 코드(영숫자, 하이픈, 밑줄 1~40자). 학생·교직원 이름, 학번, 주소 등 개인정보를 사용하지 않는다. time: 발생 시각 Unix 밀리초.
 - zone: admin, classroom, lab, staff, cloud. kind: malware, sharing, login, mail, backup. severity: critical, high, medium.
 
+## 에이전트 운영 콘솔
+
+사이드바 **에이전트 운영** 메뉴는 실행 중인 Decepticon 런타임(LangGraph 호환 HTTP, 기본 포트 2024)을 운영한다. 브라우저는 런타임 자격 증명을 갖지 않고, 서버가 대신 호출한다.
+
+- 서버 설정: `CONSOLE_KEY`(8자 이상, 콘솔 로그인 키), `RUNTIME_URL`(아임 예: `https://호스트:2024`), 필요 시 `RUNTIME_TOKEN`(`x-api-key`로 전달). 로컬은 `dashboard/.dev.vars`, 운영은 플랫폼 비밀 설정을 사용한다. `CONSOLE_KEY`가 없으면 운영 API는 모두 503으로 닫힌다.
+- `GET /api/operator/status`: 콘솔 설정·로그인 여부. `POST /api/operator/session` `{key}` → HMAC 서명 HttpOnly 쿠키(8시간). `DELETE /api/operator/session` 로그아웃.
+- 모든 `/api/ops/*`, `/api/journal/*`는 로그인 필요. 상태 변경 요청은 `X-Operator-Console: 1` 헤더가 없으면 400이다.
+- `GET /api/ops/overview`: 런타임 연결·등록 에이전트(`assistants/search`)·최근 세션 30개(`threads/search`), 승인 대기 중인 세션(스레드 state의 interrupt) 요약.
+- `GET /api/ops/threads/:id`: 세션 상세 — OPPLAN 목표(`objectives`), 최근 대화 40개, 대기 중 승인·질문, 최근 실행 20개.
+- `POST /api/ops/threads` `{assistant, engagement, message}`: 런타임에 스레드·실행 생성. `POST /api/ops/threads/:id/messages` `{message}`: 후속 메시지. `POST /api/ops/threads/:id/resume` `{answer}`: 대기 중 승인·질문에 응답(`command.resume`). 대기가 없거나 실행 중이면 409.
+- `POST /api/ops/threads/:id/cancel`: 진행 중 실행 취소 요청.
+- `POST /api/ops/roe/validate`: RoE 문서를 런타임에 검증 요청(저장하지 않음).
+- `GET/POST /api/journal`: 콘솔 작업 일지(이름·세션·요약). D1 `operator_journal`에 저장하며 최근 200건을 조회한다.
+- 콘솔은 범위·예산·시간창을 강제하지 않는다. RoE·워크플로·승인 정책은 모두 런타임이 판단하며, 콘솔은 오퍼레이터가 TUI/런처와 같은 API로 같은 작업을 하도록 중계만 한다.
+- 런타임이 없거나 응답하지 않으면 연결되지 않음으로 표시하며 데모로 대체하지 않는다.
+
 ## 실행과 사용
 
 Node.js 22, Linux 환경에서 저장소 루트 기준:
